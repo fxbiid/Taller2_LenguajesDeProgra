@@ -1,0 +1,9 @@
+.idea/
+*.iml
+.bsp/
+.scala-build/
+.metals/
+out/
+target/
+*.class
+__pycache__/
