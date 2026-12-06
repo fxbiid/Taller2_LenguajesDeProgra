@@ -1,0 +1,28 @@
+name: Pruebas de aritmética
+on:
+  push:
+    paths: ['src/**', 'pruebas/**', 'mediciones/medir.py', '.github/workflows/pruebas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Descargar Scala 3.3.6
+        run: |
+          curl -fsSL https://github.com/scala/scala3/releases/download/3.3.6/scala3-3.3.6.tar.gz | tar xz
+      - name: Compilar y probar
+        run: |
+          mkdir out
+          scala3-3.3.6/bin/scalac -encoding UTF-8 -d out src/*.scala pruebas/*.scala
+          java -cp 'out:scala3-3.3.6/lib/*' taller.Principal
+          java -cp 'out:scala3-3.3.6/lib/*' taller.Pruebas
+      - name: Comparar tiempos
+        run: python3 mediciones/medir.py scala3-3.3.6
